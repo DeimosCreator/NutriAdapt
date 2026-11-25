@@ -1,4 +1,15 @@
 ﻿services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    command: start-dev
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+    ports:
+      - "8080:8080"
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+
   gateway:
     image: gateway
     build:
@@ -8,3 +19,25 @@
       ASPNETCORE_ENVIRONMENT: "Development"
     ports:
       - "5000:8080"
+        
+  user-service:
+    build:
+      context: .
+      dockerfile: UserService/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development"
+      KEYCLOAK_URL: ${KEYCLOAK_URL}
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM}
+      KEYCLOAK_ADMIN_CLIENT_ID: ${KEYCLOAK_ADMIN_CLIENT_ID}
+      KEYCLOAK_ADMIN_CLIENT_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET}
+      KEYCLOAK_LOGIN_CLIENT_ID: ${KEYCLOAK_LOGIN_CLIENT_ID}
+      KEYCLOAK_AUTHORITY: ${KEYCLOAK_AUTHORITY}
+      KEYCLOAK_METADATA_ADDRESS: ${KEYCLOAK_METADATA_ADDRESS}
+    depends_on:
+      keycloak:
+        condition: service_started
+    extra_hosts:
+      - "localhost:host-gateway"
+
+volumes:
+  keycloak-data:
