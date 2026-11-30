@@ -30,7 +30,9 @@ builder.Services.AddScoped<KeycloakClient>(sp =>
     return new KeycloakClient(
         settings.Url,
         settings.AdminClientSecret,
-        new KeycloakOptions(adminClientId: settings.AdminClientId));
+        new KeycloakOptions(
+            authenticationRealm: settings.Realm,
+            adminClientId: settings.AdminClientId));
 });
 
 builder.Services.AddCors(options =>
@@ -42,6 +44,8 @@ builder.Services.AddCors(options =>
             .AllowAnyMethod();
     });
 });
+
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
 
 builder.Services.AddHealthChecks();
 
