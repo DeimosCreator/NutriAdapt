@@ -1,4 +1,5 @@
 import { create as createAxios } from 'axios';
+import { useAuthStore } from '../store/authStore';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
@@ -12,4 +13,11 @@ export const apiClient = createAxios({
     headers: {
         'Content-Type': 'application/json',
     },
+});
+apiClient.interceptors.request.use((config) => {
+    const token = useAuthStore.getState().accessToken;
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
 });

@@ -12,11 +12,13 @@ import { useHealthCheck } from '@/shared/api/health';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppInput } from '@/shared/components/AppInput';
 import { colors, radius, spacing } from '@/shared/theme/tokens';
+import { useAuthStore } from '@/shared/store/authStore';
 
 export default function HomeScreen() {
     const [weight, setWeight] = useState('');
     const [isFieldDisabled, setIsFieldDisabled] = useState(false);
     const { data, isFetching, isError, error, refetch } = useHealthCheck();
+    const logout = useAuthStore((s) => s.logout);
 
     return (
         <SafeAreaView style={styles.safeArea}>
@@ -33,9 +35,13 @@ export default function HomeScreen() {
                     <Text style={styles.buttonText}>Проверить ещё раз</Text>
                 </Pressable>
             </View>
+            <Pressable style={styles.logoutButton} onPress={() => void logout()}>
+                <Text style={styles.logoutButtonText}>Выйти из аккаунта</Text>
+            </Pressable>
             <KeyboardAvoidingView
                 behavior={Platform.OS === 'ios' ? 'padding' : undefined}
                 style={styles.container}
+
             >
                 <View style={styles.header}>
                     <Text style={styles.title}>NutriAdapt</Text>
@@ -133,5 +139,18 @@ const styles = StyleSheet.create({
         color: colors.surface,
         fontSize: 15,
         fontWeight: '600',
+    },
+    logoutButton: {
+        paddingVertical: 12,
+        borderRadius: radius.md,
+        borderWidth: 1,
+        borderColor: colors.border,
+        backgroundColor: colors.surface,
+        alignItems: 'center',
+    },
+    logoutButtonText: {
+        color: colors.textSecondary,
+        fontSize: 15,
+        fontWeight: '500',
     },
 });

@@ -6,9 +6,11 @@ export const colors = {
     textSecondary: '#64748B',
     textDisabled: '#94A3B8',
     primary: '#10B981',
+    primaryLight: '#ECFDF5',
     border: '#E2E8F0',
     borderDisabled: '#CBD5E1',
     error: '#EF4444',
+    errorLight: '#FEF2F2',
 } as const;
 
 export const spacing = {
