@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>netcoreapp10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Amazon.S3" Version="0.35.1" />
+      <PackageReference Include="AWSSDK.S3" Version="4.1.3.1" />
+      <PackageReference Include="Microsoft.Extensions.Configuration" Version="11.0.0" />
+      <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="11.0.0" />
+      <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" />
+    </ItemGroup>
+
+</Project>

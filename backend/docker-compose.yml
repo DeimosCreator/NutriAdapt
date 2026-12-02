@@ -19,6 +19,35 @@
       ASPNETCORE_ENVIRONMENT: "Development"
     ports:
       - "1523:8080"
+        
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rustfs:
+    image: rustfs/rustfs:latest
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_ACCESS_KEY: ${S3__AccessKey}
+      RUSTFS_SECRET_KEY: ${S3__SecretKey}
+    volumes:
+      - rustfs_data:/data
   
   user-service:
     build:
@@ -38,6 +67,30 @@
         condition: service_started
     extra_hosts:
       - "localhost:host-gateway"
-
+        
+  ai-service:
+    build:
+      context: .
+      dockerfile: UserService/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development"
+      RABBITMQ_HOST: "rabbitmq"
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      S3__Endpoint: "http://rustfs:9000"
+      S3__AccessKey: ${S3__AccessKey}
+      S3__SecretKey: ${S3__SecretKey}
+      AI__Endpoint: "https://openrouter.ai/api/v1"
+      AI__ApiKey: ${AI__APIKEY}
+      AI__FastModel: ${AI__FastModel}
+      AI__SmartModel: ${AI__SmartModel}
+      AI__VisionModel: ${AI__VisionModel}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    
 volumes:
   keycloak-data:
+  rustfs_data:

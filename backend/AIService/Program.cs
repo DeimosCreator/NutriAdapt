@@ -1,28 +1,30 @@
+using System.ClientModel;
 using MassTransit;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi;
+using Microsoft.Extensions.AI;
+using NutriAtapt.Storage;
+using OpenAI;
 
 DotNetEnv.Env.Load();
 
-AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
-
 var builder = WebApplication.CreateBuilder(args);
 
-// сервисы
-builder.Services.AddControllers();
+builder.Services.AddS3Storage(builder.Configuration);
 
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowSwagger", policy =>
+var openAiClient = new OpenAIClient(
+    new ApiKeyCredential(Environment.GetEnvironmentVariable("AI:ApiKey")!),
+    new OpenAIClientOptions
     {
-        policy.AllowAnyOrigin()
-            .AllowAnyHeader()
-            .AllowAnyMethod();
+        Endpoint = new Uri(Environment.GetEnvironmentVariable("AI:Endpoint")!)
     });
-});
 
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
+builder.Services.AddKeyedChatClient("text-fast",
+    openAiClient.GetChatClient(Environment.GetEnvironmentVariable("AI:FastModel")!).AsIChatClient());
+
+builder.Services.AddKeyedChatClient("text-smart",
+    openAiClient.GetChatClient(Environment.GetEnvironmentVariable("AI:SmartModel")!).AsIChatClient());
+
+builder.Services.AddKeyedChatClient("vision",
+    openAiClient.GetChatClient(Environment.GetEnvironmentVariable("AI:VisionModel")!).AsIChatClient());
 
 builder.Services.AddMassTransit(x =>
 {
@@ -40,87 +42,10 @@ builder.Services.AddMassTransit(x =>
     });
 });
 
-builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
-
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        var metadataAddress = Environment.GetEnvironmentVariable("KEYCLOAK_METADATA_ADDRESS")!;
-        var authority = Environment.GetEnvironmentVariable("KEYCLOAK_AUTHORITY")!;
-        var internalIssuer = metadataAddress.Replace("/.well-known/openid-configuration", "");
-
-        options.MetadataAddress = metadataAddress;
-        options.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
-
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateAudience = false,
-            ValidateIssuer = true,
-            ValidIssuers = [authority, internalIssuer],
-            ValidateLifetime = true,
-            RoleClaimType = "role"
-        };
-    });
-
-builder.Services.AddAuthorization();
-
-builder.Services.Configure<RouteOptions>(options =>
-{
-    options.LowercaseUrls = true;
-});
-
-builder.Services.AddOpenApi(options =>
-{
-    options.AddDocumentTransformer((document, _, _) =>
-    {
-        document.Components ??= new OpenApiComponents();
-        document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
-
-        document.Components.SecuritySchemes["Bearer"] =
-            new OpenApiSecurityScheme
-            {
-                Name = "Authorization",
-                Description = "Введите JWT-токен",
-                In = ParameterLocation.Header,
-                Type = SecuritySchemeType.Http,
-                Scheme = "bearer",
-                BearerFormat = "JWT"
-            };
-
-        return Task.CompletedTask;
-    });
-
-    options.AddOperationTransformer((operation, context, _) =>
-    {
-        operation.Security ??= [];
-        operation.Security.Add(new OpenApiSecurityRequirement
-        {
-            [new OpenApiSecuritySchemeReference("Bearer", context.Document)] = []
-        });
-
-        return Task.CompletedTask;
-    });
-});
 
 var app = builder.Build();
 
-if (!app.Environment.IsDevelopment())
-{
-    app.UseExceptionHandler();
-}
-
-app.UseCors("AllowSwagger");
-
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi().RequireCors("AllowSwagger");
-}
-
-app.UseAuthentication();
-app.UseAuthorization();
-
 app.MapHealthChecks("/health");
-app.MapControllers();
 
 app.Run();
