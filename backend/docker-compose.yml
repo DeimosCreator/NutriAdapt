@@ -71,7 +71,7 @@
   ai-service:
     build:
       context: .
-      dockerfile: UserService/Dockerfile
+      dockerfile: AIService/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: "Development"
       RABBITMQ_HOST: "rabbitmq"

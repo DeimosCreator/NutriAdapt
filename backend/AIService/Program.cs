@@ -11,20 +11,20 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddS3Storage(builder.Configuration);
 
 var openAiClient = new OpenAIClient(
-    new ApiKeyCredential(Environment.GetEnvironmentVariable("AI:ApiKey")!),
+    new ApiKeyCredential(builder.Configuration["AI:ApiKey"]!),
     new OpenAIClientOptions
     {
-        Endpoint = new Uri(Environment.GetEnvironmentVariable("AI:Endpoint")!)
+        Endpoint = new Uri(builder.Configuration["AI:Endpoint"]!)
     });
 
 builder.Services.AddKeyedChatClient("text-fast",
-    openAiClient.GetChatClient(Environment.GetEnvironmentVariable("AI:FastModel")!).AsIChatClient());
+    openAiClient.GetChatClient(builder.Configuration["AI:FastModel"]!).AsIChatClient());
 
 builder.Services.AddKeyedChatClient("text-smart",
-    openAiClient.GetChatClient(Environment.GetEnvironmentVariable("AI:SmartModel")!).AsIChatClient());
+    openAiClient.GetChatClient(builder.Configuration["AI:SmartModel"]!).AsIChatClient());
 
 builder.Services.AddKeyedChatClient("vision",
-    openAiClient.GetChatClient(Environment.GetEnvironmentVariable("AI:VisionModel")!).AsIChatClient());
+    openAiClient.GetChatClient(builder.Configuration["AI:VisionModel"]!).AsIChatClient());
 
 builder.Services.AddMassTransit(x =>
 {
