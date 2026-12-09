@@ -13,12 +13,16 @@ using NutritionService.Models.Enums;
 
 namespace NutritionService.Features.Meal.AnalyzeMealByPhotoResponse;
 
-public class AnalyzeMealByPhotoQueryHandler(AppDbContext db, IFileStorage fileStorage, IRequestClient<GetAiByImageRequest> aiImageClient, IDistributedCache cache) 
+public class AnalyzeMealByPhotoQueryHandler(
+    AppDbContext db,
+    IFileStorage fileStorage,
+    IRequestClient<GetAiByImageRequest> aiImageClient,
+    IDistributedCache cache)
     : IRequestHandler<AnalyzeMealByPhotoQuery, MealResponse?>
 {
-    private static readonly string MealJsonSchema = 
+    private static readonly string MealJsonSchema =
         AIJsonUtilities.CreateJsonSchema(typeof(ParsedMealDto)).GetRawText();
-    
+
     public async Task<MealResponse?> Handle(AnalyzeMealByPhotoQuery request, CancellationToken cancellationToken)
     {
         if (request.File.Length <= 0) return null;
@@ -29,15 +33,15 @@ public class AnalyzeMealByPhotoQueryHandler(AppDbContext db, IFileStorage fileSt
         await using var stream = request.File.OpenReadStream();
         await fileStorage.UploadAsync(StorageConstants.MealImagesBucketName, fileKey, stream, request.File.ContentType,
             cancellationToken);
-        
+
         var response = await aiImageClient.GetResponse<AiResponse>(new GetAiByImageRequest(
-            SystemPrompt: AiConstants.AnalyzeMealByPhotoPrompt,
-            UserPrompt: null,
-            BucketName: StorageConstants.MealImagesBucketName,
-            FileKey: fileKey,
-            ContentType: request.File.ContentType,
-            JsonSchema: MealJsonSchema), cancellationToken);
-        
+            AiConstants.AnalyzeMealByPhotoPrompt,
+            null,
+            StorageConstants.MealImagesBucketName,
+            fileKey,
+            request.File.ContentType,
+            MealJsonSchema), cancellationToken);
+
         if (!response.Message.IsSuccess || string.IsNullOrWhiteSpace(response.Message.Content))
             throw new InvalidOperationException(response.Message.ErrorMessage ?? "Ошибка распознавания ИИ");
 
@@ -66,7 +70,7 @@ public class AnalyzeMealByPhotoQueryHandler(AppDbContext db, IFileStorage fileSt
 
         db.Meals.Add(meal);
         await db.SaveChangesAsync(cancellationToken);
-        
+
         var todayKey = $"nutrition:{request.UserId}:{DateOnly.FromDateTime(DateTime.UtcNow):yyyy-MM-dd}";
         await cache.RemoveAsync(todayKey, cancellationToken);
 
