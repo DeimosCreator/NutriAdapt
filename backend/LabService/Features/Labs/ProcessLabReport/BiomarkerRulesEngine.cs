@@ -3,6 +3,8 @@ using NutriAtapt.Contracts.Messaging.LabService;
 
 namespace LabService.Features.Labs.ProcessLabReport;
 
+//TODO: вынести в константы и в отдельныек запросы к ИИ
+
 public static class BiomarkerRulesEngine
 {
     public static (LabTargetsUpdatedEvent Targets, List<string> Recommendations) Evaluate(

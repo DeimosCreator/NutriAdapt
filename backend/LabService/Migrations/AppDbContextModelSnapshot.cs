@@ -25,9 +25,11 @@ namespace LabService.Migrations
 
             modelBuilder.Entity("LabService.Models.LabReport", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("FileKey")
                         .IsRequired()
@@ -48,14 +50,14 @@ namespace LabService.Migrations
 
                     b.HasIndex("UserId", "UploadedAt");
 
-                    b.ToTable("LabReports");
+                    b.ToTable("LabReports", (string)null);
                 });
 
             modelBuilder.Entity("LabService.Models.LabReport", b =>
                 {
                     b.OwnsMany("LabService.Models.Dtos.LabBiomarkerDto", "Biomarkers", b1 =>
                         {
-                            b1.Property<Guid>("LabReportId");
+                            b1.Property<int>("LabReportId");
 
                             b1.Property<int>("__synthesizedOrdinal")
                                 .ValueGeneratedOnAdd();
@@ -74,7 +76,7 @@ namespace LabService.Migrations
 
                             b1.HasKey("LabReportId", "__synthesizedOrdinal");
 
-                            b1.ToTable("LabReports");
+                            b1.ToTable("LabReports", (string)null);
 
                             b1
                                 .ToJson("Biomarkers")
