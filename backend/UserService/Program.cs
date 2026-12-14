@@ -29,10 +29,9 @@ builder.Services.AddScoped<KeycloakClient>(sp =>
 
     return new KeycloakClient(
         settings.Url,
-        settings.AdminClientSecret,
-        new KeycloakOptions(
-            authenticationRealm: settings.Realm,
-            adminClientId: settings.AdminClientId));
+        "admin",
+        "admin",
+        new KeycloakOptions(authenticationRealm: "master", adminClientId: "admin-cli"));
 });
 
 builder.Services.AddCors(options =>
