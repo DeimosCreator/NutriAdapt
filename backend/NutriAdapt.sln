@@ -17,6 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NutriAtapt.Storage", "Nutri
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NutritionService", "NutritionService\NutritionService.csproj", "{69917B5C-93F8-44CF-AD7E-37459E814C0E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LabService", "LabService\LabService.csproj", "{F1C873CD-AD10-42DC-8DA5-AB347E045563}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -47,5 +49,9 @@ Global
 		{69917B5C-93F8-44CF-AD7E-37459E814C0E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{69917B5C-93F8-44CF-AD7E-37459E814C0E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{69917B5C-93F8-44CF-AD7E-37459E814C0E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F1C873CD-AD10-42DC-8DA5-AB347E045563}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F1C873CD-AD10-42DC-8DA5-AB347E045563}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F1C873CD-AD10-42DC-8DA5-AB347E045563}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F1C873CD-AD10-42DC-8DA5-AB347E045563}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
