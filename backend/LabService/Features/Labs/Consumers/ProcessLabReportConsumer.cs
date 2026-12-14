@@ -40,7 +40,7 @@ public class ProcessLabReportConsumer(
         {
             await SaveTaskStateAsync(cacheKey, new LabTaskState(msg.TaskId, msg.UserId, LabTaskStatus.Processing), ct);
 
-            Response<AiResponse> aiResponse = msg.ContentType == "application/pdf"
+            var aiResponse = msg.ContentType == "application/pdf"
                 ? await aiPdfClient.GetResponse<AiResponse>(
                     new GetAiByPdfRequest(AiConstants.ParseLabReportPrompt, msg.BucketName, msg.FileKey, LabJsonSchema), ct)
                 : await aiImageClient.GetResponse<AiResponse>(
@@ -51,10 +51,8 @@ public class ProcessLabReportConsumer(
 
             var parsed = JsonSerializer.Deserialize<ParsedLabReportDto>(aiResponse.Message.Content, JsonOptions)!;
 
-            // 2. Детерминированная матрица правил (строго C#, не LLM)
             var (targetsEvent, recommendations) = BiomarkerRulesEngine.Evaluate(msg.UserId, parsed.Biomarkers);
 
-            // 3. Сохраняем все показатели в Postgres (jsonb)
             var report = new LabReport
             {
                 UserId = msg.UserId,

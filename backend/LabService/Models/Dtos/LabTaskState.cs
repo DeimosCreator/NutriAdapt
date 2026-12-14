@@ -6,5 +6,5 @@ public record LabTaskState(
     Guid TaskId,
     string UserId,
     LabTaskStatus Status,
-    Guid? ReportId = null,
+    int? ReportId = null,
     string? ErrorMessage = null);

@@ -13,8 +13,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace LabService.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261214183637_SyncModel")]
-    partial class SyncModel
+    [Migration("20261214201956_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -28,9 +28,11 @@ namespace LabService.Migrations
 
             modelBuilder.Entity("LabService.Models.LabReport", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("FileKey")
                         .IsRequired()
@@ -58,7 +60,7 @@ namespace LabService.Migrations
                 {
                     b.OwnsMany("LabService.Models.Dtos.LabBiomarkerDto", "Biomarkers", b1 =>
                         {
-                            b1.Property<Guid>("LabReportId");
+                            b1.Property<int>("LabReportId");
 
                             b1.Property<int>("__synthesizedOrdinal")
                                 .ValueGeneratedOnAdd();

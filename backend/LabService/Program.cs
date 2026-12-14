@@ -2,6 +2,7 @@ using LabService.Data;
 using MassTransit;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using NutriAtapt.Contracts.Messaging.AiService;
@@ -17,7 +18,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("Postgres")!));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("Postgres")!)
+        .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
 
 builder.Services.AddStackExchangeRedisCache(options =>
 {
@@ -89,6 +91,8 @@ builder.Services.Configure<RouteOptions>(options =>
 
 builder.Services.AddOpenApi(options =>
 {
+    options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_0;
+    
     options.AddDocumentTransformer((document, _, _) =>
     {
         document.Components ??= new OpenApiComponents();
@@ -110,6 +114,15 @@ builder.Services.AddOpenApi(options =>
 
     options.AddOperationTransformer((operation, context, _) =>
     {
+        if (operation.Parameters is not null)
+        {
+            foreach (var param in operation.Parameters)
+            {
+                if (param.Schema?.Format == "uuid" && param.Schema is OpenApiSchema mutableSchema)
+                    mutableSchema.Pattern = null;
+            }
+        }
+        
         operation.Security ??= [];
         operation.Security.Add(new OpenApiSecurityRequirement
         {

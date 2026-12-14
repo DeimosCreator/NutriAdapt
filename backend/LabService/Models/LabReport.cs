@@ -4,7 +4,7 @@ namespace LabService.Models;
 
 public class LabReport
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public int Id { get; set; }
     public required string UserId { get; set; }
     public required string FileKey { get; set; }
     public DateTime UploadedAt { get; set; } = DateTime.UtcNow;
