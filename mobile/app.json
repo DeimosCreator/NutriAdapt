@@ -33,6 +33,13 @@
           }
         }
       ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "NutriAdapt использует камеру для фото блюд и расчёта КБЖУ",
+          "recordAudioAndroid": false
+        }
+      ],
       "expo-router",
       [
         "expo-splash-screen",

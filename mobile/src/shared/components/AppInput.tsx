@@ -43,14 +43,15 @@ export function AppInput({
             <View
                 style={[
                     styles.inputWrapper,
-                    isFocused && !disabled && !hasError && styles.inputFocused,
                     hasError && !disabled && styles.inputError,
+                    isFocused && !disabled && styles.inputFocused,
                     disabled && styles.inputDisabled,
                 ]}
             >
                 <TextInput
                     {...rest}
                     editable={!disabled}
+                    underlineColorAndroid="transparent"
                     selectTextOnFocus={!disabled}
                     secureTextEntry={isPassword ? !isPasswordVisible : secureTextEntry}
                     placeholderTextColor={colors.textDisabled}
@@ -114,7 +115,7 @@ const styles = StyleSheet.create({
         borderRadius: radius.md,
         borderWidth: 1.5,
         borderColor: colors.border,
-        backgroundColor: colors.surface,
+        backgroundColor: colors.surfaceDisabled,
     },
     input: {
         flex: 1,
@@ -124,6 +125,8 @@ const styles = StyleSheet.create({
     },
     inputFocused: {
         borderColor: colors.primary,
+        borderWidth: 2,
+        backgroundColor: 'rgba(22, 117, 232, 0.08)',
     },
     inputError: {
         borderColor: colors.error,

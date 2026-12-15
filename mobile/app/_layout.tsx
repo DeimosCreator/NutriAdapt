@@ -1,4 +1,5 @@
 // mobile/app/_layout.tsx
+import { StatusBar } from 'expo-status-bar';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { useEffect } from 'react';
@@ -28,7 +29,11 @@ function RootNavigator() {
     return (
         <Stack screenOptions={{ headerShown: false }}>
             <Stack.Protected guard={isAuthenticated}>
-                <Stack.Screen name="index" />
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen
+                    name="meal-modal"
+                    options={{ presentation: 'fullScreenModal' }}
+                />
             </Stack.Protected>
             <Stack.Protected guard={!isAuthenticated}>
                 <Stack.Screen name="(auth)/login" />
@@ -41,6 +46,7 @@ function RootNavigator() {
 export default function RootLayout() {
     return (
         <QueryClientProvider client={queryClient}>
+            <StatusBar style="light" />
             <RootNavigator />
         </QueryClientProvider>
     );
