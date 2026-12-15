@@ -1,4 +1,3 @@
-// mobile/src/shared/components/ScreenGradient.tsx
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { PropsWithChildren } from 'react';
 import { StyleSheet } from 'react-native';

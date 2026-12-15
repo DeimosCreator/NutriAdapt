@@ -40,6 +40,21 @@
           "recordAudioAndroid": false
         }
       ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "NutriAdapt использует микрофон для голосового ввода еды",
+          "enableBackgroundRecording": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "NutriAdapt использует галерею для загрузки фото бланков анализов",
+          "microphonePermission": false
+        }
+      ],
+      "expo-document-picker",
       "expo-router",
       [
         "expo-splash-screen",
@@ -50,7 +65,8 @@
         }
       ],
       "expo-build-properties",
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-audio"
     ],
     "experiments": {
       "typedRoutes": true,

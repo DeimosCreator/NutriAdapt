@@ -1,4 +1,3 @@
-// mobile/src/features/nutrition/useDailyNutrition.ts
 import { useQuery } from '@tanstack/react-query';
 
 export interface MacroProgress {

@@ -1,4 +1,3 @@
-// mobile/src/features/auth/authSchemas.ts
 import * as z from 'zod';
 
 export const registerSchema = z.object({

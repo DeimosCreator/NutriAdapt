@@ -1,4 +1,3 @@
-// mobile/src/shared/store/authStore.ts
 import { deleteItemAsync, getItemAsync, setItemAsync } from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { create } from 'zustand';

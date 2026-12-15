@@ -1,4 +1,3 @@
-// mobile/src/features/auth/useKeycloakAuth.ts
 import {
     DiscoveryDocument,
     exchangeCodeAsync,
@@ -10,7 +9,6 @@ import { maybeCompleteAuthSession } from 'expo-web-browser';
 import { useEffect, useMemo, useState } from 'react';
 import { useAuthStore } from '@/shared/store/authStore';
 
-// Закрывает окно браузера после возврата по redirectUri
 maybeCompleteAuthSession();
 
 const KEYCLOAK_ISSUER = process.env.EXPO_PUBLIC_KEYCLOAK_URL ?? '';
@@ -26,7 +24,6 @@ export function useKeycloakAuth() {
 
     const isKeycloakConfigured = Boolean(KEYCLOAK_ISSUER);
 
-    // Использует scheme: "mobile" из app.json -> mobile://auth
     const redirectUri = useMemo(
         () => makeRedirectUri({ scheme: 'mobile', path: 'auth' }),
         [],

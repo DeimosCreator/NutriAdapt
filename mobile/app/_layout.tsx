@@ -34,6 +34,14 @@ function RootNavigator() {
                     name="meal-modal"
                     options={{ presentation: 'fullScreenModal' }}
                 />
+                <Stack.Screen
+                    name="voice-modal"
+                    options={{ presentation: 'fullScreenModal' }}
+                />
+                <Stack.Screen
+                    name="labs-upload-modal"
+                    options={{ presentation: 'fullScreenModal' }}
+                />
             </Stack.Protected>
             <Stack.Protected guard={!isAuthenticated}>
                 <Stack.Screen name="(auth)/login" />
