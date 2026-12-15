@@ -136,7 +136,7 @@ export default function LoginScreen() {
                             ]}
                         >
                             {isPending ? (
-                                <ActivityIndicator color={colors.surface} />
+                                <ActivityIndicator color={colors.white} />
                             ) : (
                                 <Text style={styles.primaryButtonText}>Войти</Text>
                             )}
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
         marginTop: 4,
     },
     primaryButtonText: {
-        color: colors.surface,
+        color: colors.white,
         fontSize: 16,
         fontWeight: '600',
     },
