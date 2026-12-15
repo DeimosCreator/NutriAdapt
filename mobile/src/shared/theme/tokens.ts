@@ -1,4 +1,3 @@
-// mobile/src/shared/theme/tokens.ts
 export const colors = {
     background: '#0A0F1D',
     surface: '#252936',

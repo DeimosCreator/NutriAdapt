@@ -9,12 +9,16 @@ interface QuickAddModalProps {
     visible: boolean;
     onClose: () => void;
     onOpenCamera: () => void;
+    onOpenVoice: () => void;
+    onOpenLabs: () => void;
 }
 
 export function QuickAddModal({
                                   visible,
                                   onClose,
                                   onOpenCamera,
+                                  onOpenVoice,
+                                  onOpenLabs
                               }: QuickAddModalProps) {
     const insets = useSafeAreaInsets();
 
@@ -63,33 +67,59 @@ export function QuickAddModal({
                         />
                     </Pressable>
 
-                    <View style={[styles.actionRow, styles.actionRowDisabled]}>
-                        <View style={styles.iconCircleMuted}>
-                            <Ionicons
-                                name="mic-outline"
-                                size={22}
-                                color={colors.textSecondary}
-                            />
+                    <Pressable
+                        onPress={() => {
+                            onClose();
+                            onOpenVoice();
+                        }}
+                        style={({ pressed }) => [
+                            styles.actionRow,
+                            styles.actionRowPrimary,
+                            pressed && styles.pressed,
+                        ]}
+                    >
+                        <View style={styles.iconCircleBlue}>
+                            <Ionicons name="mic" size={22} color={colors.white} />
                         </View>
                         <View style={styles.actionText}>
-                            <Text style={styles.actionTitleMuted}>Голосовой ввод еды</Text>
-                            <Text style={styles.actionSubtitle}>Скоро появится</Text>
+                            <Text style={styles.actionTitle}>Голосовой ввод еды</Text>
+                            <Text style={styles.actionSubtitle}>
+                                Продиктуйте блюда — КБЖУ запишется автоматически
+                            </Text>
                         </View>
-                    </View>
+                        <Ionicons
+                            name="chevron-forward"
+                            size={20}
+                            color={colors.textSecondary}
+                        />
+                    </Pressable>
 
-                    <View style={[styles.actionRow, styles.actionRowDisabled]}>
-                        <View style={styles.iconCircleMuted}>
-                            <Ionicons
-                                name="document-text-outline"
-                                size={22}
-                                color={colors.textSecondary}
-                            />
+                    <Pressable
+                        onPress={() => {
+                            onClose();
+                            onOpenLabs();
+                        }}
+                        style={({ pressed }) => [
+                            styles.actionRow,
+                            styles.actionRowPrimary,
+                            pressed && styles.pressed,
+                        ]}
+                    >
+                        <View style={styles.iconCircleBlue}>
+                            <Ionicons name="document-text" size={22} color={colors.white} />
                         </View>
                         <View style={styles.actionText}>
-                            <Text style={styles.actionTitleMuted}>Загрузить анализы (PDF)</Text>
-                            <Text style={styles.actionSubtitle}>Скоро появится</Text>
+                            <Text style={styles.actionTitle}>Загрузить анализы</Text>
+                            <Text style={styles.actionSubtitle}>
+                                PDF-бланк или фото результатов крови
+                            </Text>
                         </View>
-                    </View>
+                        <Ionicons
+                            name="chevron-forward"
+                            size={20}
+                            color={colors.textSecondary}
+                        />
+                    </Pressable>
                 </Pressable>
             </Pressable>
         </Modal>

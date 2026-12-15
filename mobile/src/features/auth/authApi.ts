@@ -108,7 +108,6 @@ export async function registerUser(
         return tokens;
     }
 
-    // Если /register вернул 200 OK без токенов — сразу авторизуем пользователя
     return loginUser({
         username: payload.userName,
         password: payload.password,

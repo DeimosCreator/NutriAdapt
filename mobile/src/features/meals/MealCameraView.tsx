@@ -1,4 +1,3 @@
-// mobile/src/features/meals/MealCameraView.tsx
 import { Ionicons } from '@expo/vector-icons';
 import { CameraType, CameraView, useCameraPermissions } from 'expo-camera';
 import { Image } from 'expo-image';
@@ -31,7 +30,7 @@ export function MealCameraView({
 
     const cameraRef = useRef<CameraView>(null);
 
-    // 1. Загрузка статуса разрешений
+    
     if (!permission) {
         return (
             <View style={styles.centeredDark}>
@@ -40,7 +39,7 @@ export function MealCameraView({
         );
     }
 
-    // 2. Экран запроса доступа к камере
+    
     if (!permission.granted) {
         return (
             <SafeAreaView style={styles.permissionContainer}>
@@ -69,7 +68,7 @@ export function MealCameraView({
         );
     }
 
-    // 3. Предпросмотр сделанного фото
+    
     if (capturedUri) {
         return (
             <View style={styles.fullScreenDark}>
@@ -128,7 +127,7 @@ export function MealCameraView({
         }
     };
 
-    // 4. Активный видоискатель камеры
+    
     return (
         <View style={styles.fullScreenDark}>
             <CameraView
@@ -139,7 +138,7 @@ export function MealCameraView({
                 onCameraReady={() => setIsCameraReady(true)}
             />
 
-            {/* Кнопки управления вынесены отдельным слоем поверх CameraView */}
+            {}
             <SafeAreaView style={styles.overlay}>
                 <View style={styles.topBar}>
                     <Pressable style={styles.circleIconButton} onPress={onClose}>

@@ -122,6 +122,8 @@ function CustomTabBar({ state, emitter, navigateToTab }: TabBarProps) {
                 visible={isAddOpen}
                 onClose={() => setIsAddOpen(false)}
                 onOpenCamera={() => router.push('/meal-modal')}
+                onOpenVoice={() => router.push('/voice-modal')}
+                onOpenLabs={() => router.push('/labs-upload-modal')}
             />
         </>
     );
