@@ -17,7 +17,11 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getAuthErrorMessage } from '@/features/auth/authApi';
-import { useTaskPolling } from '@/shared/api/tasks';
+import {
+    isTaskFinished,
+    LAB_TASK_STATUS,
+    useTaskPolling,
+} from '@/shared/api/tasks';
 import { ScreenGradient } from '@/shared/components/ScreenGradient';
 import { colors, radius, spacing } from '@/shared/theme/tokens';
 import { useAudioMealUpload } from './useAudioMealUpload';
@@ -52,10 +56,7 @@ export function VoiceMealView({ onClose }: VoiceMealViewProps) {
     const { data: taskData, isFetching: isPolling } = useTaskPolling(taskId);
 
     const isRecording = recorderState.isRecording;
-    const isProcessingTask =
-        Boolean(taskId) &&
-        taskData?.status !== 'completed' &&
-        taskData?.status !== 'failed';
+    const isProcessingTask = Boolean(taskId) && !isTaskFinished(taskData);
 
     const handleStartRecording = async () => {
         setPermissionError(null);
@@ -199,19 +200,21 @@ export function VoiceMealView({ onClose }: VoiceMealViewProps) {
                     {taskData ? (
                         <View style={styles.resultCard}>
                             <Text style={styles.resultTitle}>
-                                {taskData.status === 'completed'
+                                {taskData.status === LAB_TASK_STATUS.COMPLETED
                                     ? 'Блюдо распознано!'
-                                    : taskData.status === 'failed'
+                                    : taskData.status === LAB_TASK_STATUS.FAILED
                                         ? 'Не удалось распознать'
                                         : 'Распознаём речь и считаем КБЖУ...'}
                             </Text>
                             {isPolling || isProcessingTask ? (
                                 <ActivityIndicator color={colors.primary} />
-                            ) : taskData.error ? (
-                                <Text style={styles.errorText}>{taskData.error}</Text>
+                            ) : taskData.errorMessage ? (
+                                <Text style={styles.errorText}>
+                                    {taskData.errorMessage}
+                                </Text>
                             ) : (
                                 <Text style={styles.resultSubtitle}>
-                                    {JSON.stringify(taskData.result)}
+                                    {`Задача выполнена (ID отчёта: ${taskData.reportId ?? '—'})`}
                                 </Text>
                             )}
                         </View>

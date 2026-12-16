@@ -19,5 +19,11 @@ apiClient.interceptors.request.use((config) => {
     if (token) {
         config.headers.Authorization = `Bearer ${token}`;
     }
+
+    if (config.data instanceof FormData) {
+        config.headers.delete('Content-Type');
+        config.transformRequest = (data: unknown) => data;
+    }
+
     return config;
 });

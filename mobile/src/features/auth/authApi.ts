@@ -23,6 +23,31 @@ function readStringField(
     return null;
 }
 
+function extractValidationErrors(
+    record: Record<string, unknown>,
+): string | null {
+    const errorsObj = record.errors;
+    if (typeof errorsObj !== 'object' || errorsObj === null) {
+        return null;
+    }
+
+    const messages: string[] = [];
+    for (const [field, value] of Object.entries(
+        errorsObj as Record<string, unknown>,
+    )) {
+        if (Array.isArray(value)) {
+            const text = value
+                .filter((item): item is string => typeof item === 'string')
+                .join(', ');
+            if (text) messages.push(`${field}: ${text}`);
+        } else if (typeof value === 'string' && value.length > 0) {
+            messages.push(`${field}: ${value}`);
+        }
+    }
+
+    return messages.length > 0 ? messages.join('\n') : null;
+}
+
 function extractTokens(data: unknown): ExtractedTokens | null {
     if (typeof data === 'string' && data.length > 0) {
         return { accessToken: data, refreshToken: null };
@@ -57,6 +82,9 @@ export function getAuthErrorMessage(error: unknown): string {
 
         if (typeof data === 'object' && data !== null) {
             const record = data as Record<string, unknown>;
+            const validationMsg = extractValidationErrors(record);
+            if (validationMsg) return validationMsg;
+
             const msg = readStringField(record, [
                 'detail',
                 'message',
