@@ -29,6 +29,8 @@ builder.Services.AddKeyedChatClient("vision",
 builder.Services.AddSingleton(
     openAiClient.GetAudioClient(builder.Configuration["AI:AudioModel"] ?? "openai/whisper-1"));
 
+builder.Services.AddHttpClient();
+
 builder.Services.AddMassTransit(x =>
 {
     x.AddConsumers(typeof(Program).Assembly);

@@ -120,6 +120,7 @@ _NCrunch*
 *~
 *.bak
 *.old
+*docker-compose.override.yml
 
 # Windows
 Thumbs.db
