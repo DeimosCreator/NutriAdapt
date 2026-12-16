@@ -1,13 +1,16 @@
-﻿using MassTransit;
+﻿using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using MassTransit;
 using NutriAtapt.Contracts.Messaging.AiService;
 using NutriAtapt.Storage.Abstractions;
-using OpenAI.Audio;
 
 namespace AIService.Features;
 
 public class TranscribeAudioConsumer(
-    AudioClient audioClient,
+    IHttpClientFactory httpClientFactory,
     IFileStorage fileStorage,
+    IConfiguration configuration,
     ILogger<TranscribeAudioConsumer> logger)
     : IConsumer<TranscribeAudioRequest>
 {
@@ -19,12 +22,43 @@ public class TranscribeAudioConsumer(
         try
         {
             var audioBytes = await fileStorage.DownloadBytesAsync(msg.BucketName, msg.FileKey, ct);
-            using var stream = new MemoryStream(audioBytes);
-            var fileName = $"audio.{msg.FileExtension.TrimStart('.')}";
+            var base64Audio = Convert.ToBase64String(audioBytes);
+            var format = msg.FileExtension.TrimStart('.').ToLowerInvariant();
 
-            var result = await audioClient.TranscribeAudioAsync(stream, fileName, cancellationToken: ct);
+            var client = httpClientFactory.CreateClient();
+            var endpoint = configuration["AI:Endpoint"]!.TrimEnd('/');
+            var apiKey = configuration["AI:ApiKey"]!;
+            var audioModel = configuration["AI:AudioModel"] ?? "openai/whisper-1";
 
-            await context.RespondAsync(new AiResponse(true, result.Value.Text));
+            using var request = new HttpRequestMessage(HttpMethod.Post, $"{endpoint}/audio/transcriptions");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+
+            var payload = new
+            {
+                model = audioModel,
+                input_audio = new
+                {
+                    data = base64Audio,
+                    format
+                }
+            };
+
+            request.Content = new StringContent(
+                JsonSerializer.Serialize(payload),
+                Encoding.UTF8,
+                "application/json");
+
+            using var response = await client.SendAsync(request, ct);
+            var responseBody = await response.Content.ReadAsStringAsync(ct);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                logger.LogError("OpenRouter STT error {StatusCode}: {Body}", response.StatusCode, responseBody);
+                await context.RespondAsync(new AiResponse(false, null, $"STT API error ({response.StatusCode}): {responseBody}"));
+                return;
+            }
+
+            await context.RespondAsync(new AiResponse(true, responseBody));
         }
         catch (Exception ex)
         {
