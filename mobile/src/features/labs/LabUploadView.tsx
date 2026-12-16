@@ -1,4 +1,3 @@
-// mobile/src/features/labs/LabUploadView.tsx
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import { Image } from 'expo-image';
@@ -14,10 +13,15 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getAuthErrorMessage } from '@/features/auth/authApi';
-import { UploadFilePayload, useTaskPolling } from '@/shared/api/tasks';
+import {
+    isTaskFinished,
+    LAB_TASK_STATUS,
+    UploadFilePayload,
+    useTaskPolling,
+} from '@/shared/api/tasks';
 import { ScreenGradient } from '@/shared/components/ScreenGradient';
 import { colors, radius, spacing } from '@/shared/theme/tokens';
-import { useLabUpload } from './useLabUpload';
+import { useLabReport, useLabUpload } from './useLabUpload';
 
 interface LabUploadViewProps {
     onClose: () => void;
@@ -49,11 +53,13 @@ export function LabUploadView({ onClose }: LabUploadViewProps) {
     } = useLabUpload();
 
     const { data: taskData, isFetching: isPolling } = useTaskPolling(taskId);
+    const isProcessingTask = Boolean(taskId) && !isTaskFinished(taskData);
 
-    const isProcessingTask =
-        Boolean(taskId) &&
-        taskData?.status !== 'completed' &&
-        taskData?.status !== 'failed';
+    const { data: reportData, isLoading: isReportLoading } = useLabReport(
+        taskData?.status === LAB_TASK_STATUS.COMPLETED
+            ? taskData.reportId
+            : undefined,
+    );
 
     const handlePickDocument = async () => {
         setPickerError(null);
@@ -98,10 +104,20 @@ export function LabUploadView({ onClose }: LabUploadViewProps) {
             if (result.canceled || !result.assets[0]) return;
 
             const asset = result.assets[0];
+            const rawMime = asset.mimeType?.trim();
+            const mimeType =
+                rawMime && rawMime.includes('/') ? rawMime : 'image/jpeg';
+            const rawName = asset.fileName?.trim();
+            const fileName = rawName
+                ? rawName.includes('.')
+                    ? rawName
+                    : `${rawName}.jpg`
+                : `lab-${Date.now()}.jpg`;
+
             setSelectedFile({
                 uri: asset.uri,
-                name: asset.fileName ?? `lab-${Date.now()}.jpg`,
-                mimeType: asset.mimeType ?? 'image/jpeg',
+                name: fileName,
+                mimeType,
                 sizeBytes: asset.fileSize,
                 isImage: true,
             });
@@ -266,16 +282,57 @@ export function LabUploadView({ onClose }: LabUploadViewProps) {
                     {taskData ? (
                         <View style={styles.resultCard}>
                             <Text style={styles.infoTitle}>
-                                {taskData.status === 'completed'
+                                {taskData.status === LAB_TASK_STATUS.COMPLETED
                                     ? 'Анализ расшифрован!'
-                                    : taskData.status === 'failed'
+                                    : taskData.status === LAB_TASK_STATUS.FAILED
                                         ? 'Ошибка расшифровки'
                                         : 'Оцифровываем показатели крови...'}
                             </Text>
-                            {isPolling || isProcessingTask ? (
+
+                            {isPolling || isProcessingTask || isReportLoading ? (
                                 <ActivityIndicator color={colors.primary} />
-                            ) : taskData.error ? (
-                                <Text style={styles.errorText}>{taskData.error}</Text>
+                            ) : taskData.errorMessage ? (
+                                <Text style={styles.errorText}>{taskData.errorMessage}</Text>
+                            ) : reportData ? (
+                                <View style={styles.reportBlock}>
+                                    {reportData.biomarkers.map((item) => {
+                                        const isOutOfRange =
+                                            item.value < item.referenceMin ||
+                                            item.value > item.referenceMax;
+                                        return (
+                                            <View key={item.name} style={styles.biomarkerRow}>
+                                                <View style={styles.biomarkerLeft}>
+                                                    <Text style={styles.biomarkerName}>{item.name}</Text>
+                                                    <Text style={styles.biomarkerRef}>
+                                                        Норма: {item.referenceMin}–{item.referenceMax}{' '}
+                                                        {item.unit}
+                                                    </Text>
+                                                </View>
+                                                <Text
+                                                    style={[
+                                                        styles.biomarkerValue,
+                                                        isOutOfRange && styles.biomarkerAlert,
+                                                    ]}
+                                                >
+                                                    {item.value} {item.unit}
+                                                </Text>
+                                            </View>
+                                        );
+                                    })}
+
+                                    {reportData.recommendations.length > 0 ? (
+                                        <View style={styles.recommendationsBox}>
+                                            <Text style={styles.recommendationsTitle}>
+                                                Рекомендации
+                                            </Text>
+                                            {reportData.recommendations.map((rec) => (
+                                                <Text key={rec} style={styles.infoText}>
+                                                    • {rec}
+                                                </Text>
+                                            ))}
+                                        </View>
+                                    ) : null}
+                                </View>
                             ) : (
                                 <Text style={styles.infoText}>
                                     Показатели добавлены в вашу медкарту.
@@ -483,5 +540,50 @@ const styles = StyleSheet.create({
     },
     disabled: {
         opacity: 0.6,
+    },
+    reportBlock: {
+        gap: 10,
+        marginTop: 4,
+    },
+    biomarkerRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingTop: 8,
+        borderTopWidth: 1,
+        borderTopColor: colors.border,
+    },
+    biomarkerLeft: {
+        flex: 1,
+        gap: 2,
+    },
+    biomarkerName: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: colors.textPrimary,
+    },
+    biomarkerRef: {
+        fontSize: 12,
+        color: colors.textSecondary,
+    },
+    biomarkerValue: {
+        fontSize: 14,
+        fontWeight: '700',
+        color: colors.primary,
+    },
+    biomarkerAlert: {
+        color: colors.error,
+    },
+    recommendationsBox: {
+        marginTop: 4,
+        paddingTop: 10,
+        borderTopWidth: 1,
+        borderTopColor: colors.border,
+        gap: 4,
+    },
+    recommendationsTitle: {
+        fontSize: 14,
+        fontWeight: '700',
+        color: colors.textPrimary,
     },
 });

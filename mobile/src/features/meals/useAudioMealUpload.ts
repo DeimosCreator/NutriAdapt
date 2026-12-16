@@ -1,26 +1,15 @@
 // mobile/src/features/meals/useAudioMealUpload.ts
 import { useMutation } from '@tanstack/react-query';
-import { apiClient } from '@/shared/api/client';
 import {
-    buildFileFormData,
+    LabTaskState,
     UploadFilePayload,
-    UploadTaskStartResponse,
+    uploadMultipartFile,
 } from '@/shared/api/tasks';
 
 async function uploadMealAudio(
     file: UploadFilePayload,
-): Promise<UploadTaskStartResponse> {
-    const formData = buildFileFormData(file);
-    const { data } = await apiClient.post<UploadTaskStartResponse>(
-        '/api/meals/audio',
-        formData,
-        {
-            headers: {
-                'Content-Type': 'multipart/form-data',
-            },
-        },
-    );
-    return data;
+): Promise<LabTaskState> {
+    return uploadMultipartFile<LabTaskState>('/api/meals/audio', file);
 }
 
 export function useAudioMealUpload() {

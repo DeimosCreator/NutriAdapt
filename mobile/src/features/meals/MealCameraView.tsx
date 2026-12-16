@@ -15,6 +15,7 @@ import { colors, radius, spacing } from '@/shared/theme/tokens';
 interface MealCameraViewProps {
     onClose: () => void;
     onPhotoConfirmed: (photoUri: string) => void;
+    isUploading?: boolean;
 }
 
 export function MealCameraView({
