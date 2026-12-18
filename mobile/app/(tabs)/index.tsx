@@ -1,7 +1,7 @@
 // mobile/app/(tabs)/index.tsx
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
     ActivityIndicator,
     Alert,
@@ -16,37 +16,35 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { DailyMacrosCard } from '@/features/nutrition/DailyMacrosCard';
 import { useDailyNutrition } from '@/features/nutrition/useDailyNutrition';
 import {
+    buildCurrentWeekDays,
     WeeklyActivityStrip,
     WeekDayItem,
 } from '@/features/nutrition/WeeklyActivityStrip';
 import { ScreenGradient } from '@/shared/components/ScreenGradient';
 import { colors, radius, spacing } from '@/shared/theme/tokens';
 
-const WEEK_DAYS: WeekDayItem[] = [
-    { id: 'mon', letter: 'П', label: 'Понедельник', status: 'done', isToday: false },
-    { id: 'tue', letter: 'В', label: 'Вторник', status: 'done', isToday: false },
-    { id: 'wed', letter: 'С', label: 'Среда', status: 'partial', isToday: false },
-    { id: 'thu', letter: 'Ч', label: 'Четверг', status: 'done', isToday: false },
-    { id: 'fri', letter: 'П', label: 'Пятница', status: 'partial', isToday: true },
-    { id: 'sat', letter: 'С', label: 'Суббота', status: 'empty', isToday: false },
-    { id: 'sun', letter: 'В', label: 'Воскресенье', status: 'empty', isToday: false },
-];
 
 export default function TodayScreen() {
     const router = useRouter();
-    const [selectedDay, setSelectedDay] = useState<WeekDayItem>(WEEK_DAYS[4]);
+    const weekDays = useMemo(() => buildCurrentWeekDays(), []);
+    const [selectedDayId, setSelectedDayId] = useState<string>(
+        () => weekDays.find((d) => d.isToday)?.id ?? weekDays[0].id,
+    );
+
+    const selectedDay =
+        weekDays.find((d) => d.id === selectedDayId) ?? weekDays[0];
 
     const {
         data: nutrition,
         isLoading,
         isRefetching,
         refetch,
-    } = useDailyNutrition();
+    } = useDailyNutrition(selectedDay.date);
 
     const handleCycleDay = () => {
-        const currentIndex = WEEK_DAYS.findIndex((d) => d.id === selectedDay.id);
-        const nextDay = WEEK_DAYS[(currentIndex + 1) % WEEK_DAYS.length];
-        setSelectedDay(nextDay);
+        const currentIndex = weekDays.findIndex((d) => d.id === selectedDay.id);
+        const nextDay = weekDays[(currentIndex + 1) % weekDays.length];
+        setSelectedDayId(nextDay.id);
     };
 
     return (
@@ -114,9 +112,9 @@ export default function TodayScreen() {
                 >
                     {/* Недельный индикатор активности */}
                     <WeeklyActivityStrip
-                        days={WEEK_DAYS}
+                        days={weekDays}
                         selectedDayId={selectedDay.id}
-                        onSelectDay={setSelectedDay}
+                        onSelectDay={(day: WeekDayItem) => setSelectedDayId(day.id)}
                     />
 
                     {/* Карточка калорий и БЖУ */}

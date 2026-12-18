@@ -2,13 +2,49 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, radius } from '@/shared/theme/tokens';
+import { formatLocalIsoDate } from './useDailyNutrition';
 
 export interface WeekDayItem {
     id: string;
+    date: string;
     letter: string;
     label: string;
     status: 'done' | 'partial' | 'empty';
     isToday: boolean;
+}
+
+const WEEK_META = [
+    { id: 'mon', letter: 'П', label: 'Понедельник' },
+    { id: 'tue', letter: 'В', label: 'Вторник' },
+    { id: 'wed', letter: 'С', label: 'Среда' },
+    { id: 'thu', letter: 'Ч', label: 'Четверг' },
+    { id: 'fri', letter: 'П', label: 'Пятница' },
+    { id: 'sat', letter: 'С', label: 'Суббота' },
+    { id: 'sun', letter: 'В', label: 'Воскресенье' },
+] as const;
+
+export function buildCurrentWeekDays(referenceDate: Date = new Date()): WeekDayItem[] {
+    const todayIso = formatLocalIsoDate(referenceDate);
+    const dayOfWeek = referenceDate.getDay();
+    const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+
+    const monday = new Date(referenceDate);
+    monday.setDate(referenceDate.getDate() + diffToMonday);
+
+    return WEEK_META.map((meta, index) => {
+        const current = new Date(monday);
+        current.setDate(monday.getDate() + index);
+        const dateIso = formatLocalIsoDate(current);
+
+        return {
+            id: meta.id,
+            date: dateIso,
+            letter: meta.letter,
+            label: meta.label,
+            status: 'empty',
+            isToday: dateIso === todayIso,
+        };
+    });
 }
 
 interface WeeklyActivityStripProps {
@@ -26,6 +62,7 @@ export function WeeklyActivityStrip({
         <View style={styles.container}>
             {days.map((day) => {
                 const isSelected = day.id === selectedDayId;
+                const isMarked = isSelected || day.status === 'done';
 
                 return (
                     <Pressable
@@ -33,7 +70,6 @@ export function WeeklyActivityStrip({
                         onPress={() => onSelectDay(day)}
                         style={({ pressed }) => [
                             styles.dayItem,
-                            isSelected && styles.dayItemSelected,
                             pressed && styles.pressed,
                         ]}
                     >
@@ -49,12 +85,12 @@ export function WeeklyActivityStrip({
                         <View
                             style={[
                                 styles.circle,
-                                day.status === 'done' && styles.circleDone,
                                 day.status === 'partial' && styles.circlePartial,
-                                day.isToday && styles.circleTodayDashed,
+                                day.isToday && !isSelected && styles.circleTodayDashed,
+                                isMarked && styles.circleDone,
                             ]}
                         >
-                            {day.status === 'done' ? (
+                            {isMarked ? (
                                 <Ionicons name="checkmark" size={14} color={colors.white} />
                             ) : day.status === 'partial' ? (
                                 <View style={styles.partialDot} />
@@ -84,9 +120,6 @@ const styles = StyleSheet.create({
         paddingVertical: 6,
         paddingHorizontal: 6,
         borderRadius: 14,
-    },
-    dayItemSelected: {
-        backgroundColor: 'rgba(255, 255, 255, 0.06)',
     },
     dayLetter: {
         fontSize: 12,
