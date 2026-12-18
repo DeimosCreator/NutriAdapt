@@ -18,7 +18,10 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.nutriadapt.app"
+      "package": "com.nutriadapt.app",
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "output": "server",
@@ -36,8 +39,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "NutriAdapt использует камеру для фото блюд и расчёта КБЖУ",
-          "recordAudioAndroid": false
+          "cameraPermission": "NutriAdapt использует камеру для фото блюд и расчёта КБЖУ"
         }
       ],
       [
@@ -50,8 +52,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "NutriAdapt использует галерею для загрузки фото бланков анализов",
-          "microphonePermission": false
+          "photosPermission": "NutriAdapt использует галерею для загрузки фото бланков анализов"
         }
       ],
       "expo-document-picker",
@@ -64,9 +65,7 @@
           "imageWidth": 76
         }
       ],
-      "expo-build-properties",
-      "expo-secure-store",
-      "expo-audio"
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,
